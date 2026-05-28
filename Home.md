@@ -40,11 +40,8 @@ Callog의 주요 도메인은 다음과 같습니다.
 | 모듈 | 설명 | 상세 문서 |
 | --- | --- | --- |
 | `app` | 핵심 비즈니스 API 서버 | [[APP 모듈]] |
-| `spring-gw` | API Gateway 및 JWT 라우팅 | [[Gateway 모듈]] |
-| `eureka` | 서비스 디스커버리 서버 | [[Eureka 모듈]] |
 | `aijudge` | 광고 검수 전담 모듈 | [[AI Judge 모듈]] |
 | `matching-evaluation` | 매칭 평가 전담 모듈 | [[Matching Evaluation 모듈]] |
-| `layout-parser-ocr` | OCR/Layout 분석 서비스 | [[OCR Layout 모듈]] |
 
 ## 4. 데이터 문서
 
