@@ -33,7 +33,7 @@
 | aijudge | Python/Spring, MongoDB | AI 모델(OCR, LLM)을 활용해 마케팅 소재를 검수. 결과는 MongoDB에 저장. |
 | matching-evaluation | Spring Boot, MongoDB | 캠페인-파트너 간의 혜택을 분석하여 타당성 및 리스크를 평가하는 전담 서비스. |
  
-<h2>🔗 4. 추가 문서 링크 (바로가기)</h2><p><em>(해당 링크는 위키 내부의 하위 문서로 연결됩니다.)</em></p>
+<h2>🔗 4. 추가 문서 링크 (바로가기)</h2>
 
 * 📊 [RDB(MariaDB) ERD](https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/table_definition.html)
 * 📊 [RDB(MariaDB) 테이블 명세서](https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/erd.html)
