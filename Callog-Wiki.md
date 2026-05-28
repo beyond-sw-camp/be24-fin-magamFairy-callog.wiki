@@ -35,9 +35,9 @@
  
 <h2>🔗 4. 추가 문서 링크 (바로가기)</h2><p><em>(해당 링크는 위키 내부의 하위 문서로 연결됩니다.)</em></p>
 <ul>
-<li><p>📊 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/table_definition.html" title="null">RDB(MariaDB) ERD</a></p></li>
-<li><p>📊 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/erd.html" title="null">RDB(MariaDB) 테이블 명세서</a></p></li>
-<li><p>🍃 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/mongodb_definition.html" title="null">NoSQL(MongoDB) 테이블 명세서</a></p></li>
+<li><p>📊 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/table_definition.html" target="_blank" title="ERD">RDB(MariaDB) ERD</a></p></li>
+<li><p>📊 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/erd.html" target="_blank" title="RDB_DEFINITION">RDB(MariaDB) 테이블 명세서</a></p></li>
+<li><p>🍃 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/mongodb_definition.html" target="_blank" title="NOSQL_DEFINITION">NoSQL(MongoDB) 테이블 명세서</a></p></li>
 </ul>
 <!--EndFragment-->
 </body>
