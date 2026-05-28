@@ -34,8 +34,10 @@
 | matching-evaluation | Spring Boot, MongoDB | 캠페인-파트너 간의 혜택을 분석하여 타당성 및 리스크를 평가하는 전담 서비스. |
  
 <h2>🔗 4. 추가 문서 링크 (바로가기)</h2><p><em>(해당 링크는 위키 내부의 하위 문서로 연결됩니다.)</em></p>
-<ul><li><p>📄 <a href="#" title="null">REST API 명세서 (Swagger)</a></p></li><li><p>📊 <a href="#" title="null">RDB 테이블 상세 명세서 (DBML)</a></p></li>
-<li><p>🍃 <a href="#" title="null">MongoDB Document 구조 상세 가이드</a></p></li><li><p>📡 <a href="#" title="null">Kafka Event 메시지 스펙 (Event Schema)</a></p></li></ul>
+<ul>
+<li><p>📊 <a href="#" title="null">RDB(MariaDB) ERD & 테이블 명세서</a></p></li>
+<li><p>🍃 <a href="#" title="null">NoSQL(MongoDB) 테이블 명세서</a></p></li>
+</ul>
 <!--EndFragment-->
 </body>
 </html>
