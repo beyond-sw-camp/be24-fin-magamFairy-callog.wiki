@@ -82,7 +82,7 @@ sequenceDiagram
 
 ---
 
-## 4. 왜 aijudge를 MSA로 분리했는가
+## 4. aijudge MSA 분리 이유
 
 AI 판사를 MSA로 분리한 핵심 이유는 **요청의 성격이 app의 일반 업무 API와 다르기 때문**이다. app의 캠페인, 권한, 승인 API는 짧은 트랜잭션과 업무 정합성이 중요하다. 반면 AI 검수는 파일 업로드 이후 Layout 분석, OCR, n8n/LLM 호출, S3 저장, MongoDB 저장까지 이어지는 긴 작업이다.
 
@@ -107,7 +107,7 @@ AI 판사를 MSA로 분리한 핵심 이유는 **요청의 성격이 app의 일�
 | MongoDB에는 상세 결과 저장 | OCR 결과, 이미지 조각, AI 응답 JSON, 처리 시간처럼 구조가 바뀌는 반정형 데이터에 적합함 |
 | S3에는 파일 산출물 저장 | 원본 파일, OCR 텍스트, 추출 이미지, 최종 JSON은 DB보다 Object Storage가 적합함 |
 
-### 왜 이런 분리 구조인가
+### 분리 구조 선택 이유
 
 AI 판사를 더 작은 서비스로 쪼개는 방법도 가능하다. 예를 들어 Parser Service, OCR Service, Vision Service, Judge Service를 모두 독립 MSA로 만들 수 있다. 하지만 현재 Callog의 목표는 AI 검수 업무를 안정적으로 서비스에 연결하는 것이므로, 서비스 경계를 너무 잘게 나누면 네트워크 호출, 배포 단위, 장애 지점, 이벤트 계약이 과도하게 늘어난다.
 
@@ -144,12 +144,10 @@ aijudge service
 
 ```text
 app은 "누가 어떤 캠페인에서 어떤 검수를 요청했고 최종 상태가 무엇인가"를 책임지고,
-aijudge는 "업로드된 파일을 어떻게 분석해 어떤 AI 근거를 만들었는가"를 책임진다.
+aijudge는 "업로드된 파일을 분석해 AI 검수 근거를 생성하는 과정"을 책임진다.
 ```
 
----
-
-## 5. Kafka를 왜 사용했는가
+### MSA 내부 Kafka 이벤트 전략
 
 AI Judge에서 Kafka를 사용한 이유는 단순히 서비스 간 통신을 하기 위해서가 아니라, **장시간 AI 분석 작업을 app의 사용자 요청 흐름에서 분리하기 위해서**이다.
 
@@ -159,12 +157,26 @@ HTTP 직접 호출만 사용할 경우 app worker가 aijudge 응답이 끝날 �
 | --- | --- |
 | 장시간 작업 분리 | OCR/Layout/n8n 처리 시간이 길어도 app API 요청을 오래 붙잡지 않음 |
 | 장애 격리 | aijudge 또는 외부 AI 의존성이 불안정해도 app의 캠페인/승인 기능은 유지 |
-| 처리량 확장 | 검수 요청이 많아질 때 aijudge consumer 인스턴스를 늘려 병렬 처리 가능 |
+| 처리량 완충 | 검수 요청이 몰려도 Kafka topic에 대기열을 만들고 aijudge가 처리 가능한 만큼 소비 |
 | 진행 상태 이벤트화 | `AI_JUDGE_PROGRESS`로 실제 처리 단계가 app과 프론트에 전달됨 |
 | 재시도/복구 기반 | 실패 이벤트, Mongo partial 저장, outbox retry로 후속 복구 가능 |
 | 서비스 결합도 감소 | app은 aijudge 내부의 OCR/Layout/n8n 구현을 알 필요 없이 이벤트 계약만 유지 |
 
-### 왜 요청/완료 중심 토픽인가
+#### Redis Queue/RabbitMQ 대신 Kafka를 사용한 이유
+
+AI Judge에서 필요한 것은 단순히 "작업 하나를 큐에 넣고 하나의 worker가 처리하는 구조"만이 아니다. AI 검수는 요청, 진행, 완료, 실패가 모두 의미 있는 Job 생명주기 이벤트이고, 이 이벤트는 이후 알림, 자료실 검색 색인, 통계, 감사 로그 같은 다른 기능에서도 재사용될 수 있다. 그래서 단순 Job Queue보다 이벤트 로그와 consumer 확장에 강한 Kafka를 메시지 브로커로 선택했다.
+
+| 후보 | 적합한 경우 | AI Judge에서의 한계 또는 선택하지 않은 이유 |
+| --- | --- | --- |
+| Redis Queue | 단순하고 가벼운 비동기 작업 처리 | 메시지 이력 보관, 재처리, consumer group 기반 확장, 여러 후속 consumer 연동에는 상대적으로 약함 |
+| RabbitMQ | 작업 큐, 라우팅, ack/retry 중심 처리 | 단일 작업 처리에는 적합하지만 이벤트를 로그처럼 보관하고 여러 서비스가 독립적으로 재소비하는 구조는 Kafka가 더 자연스러움 |
+| Kafka | 이벤트 로그 보관, 대량 처리, consumer group, 재처리, 다중 consumer 확장 | 초기 설정과 운영 복잡도는 있지만 AI 검수 이벤트 확장성에 적합 |
+
+특히 AI Judge에서는 `AI_JUDGE_COMPLETED` 이벤트가 단순히 app의 Job 상태 갱신에만 쓰이지 않는다. 이후에는 같은 이벤트를 기반으로 사용자 알림, 캠페인 자료실 색인, 검수 통계, AI 품질 분석, 감사 로그 적재 같은 consumer를 추가할 수 있다. Kafka는 하나의 topic 이벤트를 여러 consumer group이 독립적으로 읽을 수 있으므로, 후속 기능이 늘어나도 기존 app-aijudge 계약을 크게 흔들지 않고 확장할 수 있다.
+
+또한 AI 검수는 OCR/n8n 처리 속도가 일정하지 않아 순간적으로 요청이 몰릴 수 있다. Kafka는 topic partition에 backlog를 쌓아두고, aijudge가 처리 가능한 속도에 맞춰 메시지를 소비하게 한다. 즉 Kafka는 트래픽이 순간적으로 몰렸을 때 app과 aijudge 사이에서 완충 장치 역할을 하며, app 서버가 모든 분석 요청을 직접 붙잡고 기다리는 상황을 줄여준다.
+
+#### 요청/완료 중심 토픽 설계 이유
 
 Kafka 토픽을 OCR 시작, Layout 완료, n8n 호출, Mongo 저장처럼 세부 단계별로 모두 나누지 않았다. 그 이유는 AI Judge의 세부 분석 단계가 외부 사용자나 app의 핵심 업무 계약이 아니라 `aijudge` 내부 실행 절차이기 때문이다.
 
@@ -176,15 +188,15 @@ Kafka 토픽을 OCR 시작, Layout 완료, n8n 호출, Mongo 저장처럼 세부
 
 따라서 토픽은 `ai-judge.requests`와 `ai-judge.completed`를 중심으로 단순화하고, 진행 단계는 `AI_JUDGE_PROGRESS` 이벤트 타입으로 표현했다. 이렇게 하면 Kafka 계약은 단순하게 유지하면서도 프론트엔드에는 충분한 진행률 정보를 제공할 수 있다.
 
-### Kafka 이벤트 전략
+#### Kafka 이벤트 전략
 
 | Topic | Producer | Consumer | Key | 역할 |
 | --- | --- | --- | --- | --- |
 | `ai-judge.requests` | app | aijudge | `jobId` | 파일 검수 요청 전달 |
-| `ai-judge.completed` | aijudge | app | `analysisJobId` 또는 `jobId` | 진행률, 완료, 실패 이벤트 회신 |
+| `ai-judge.completed` | aijudge | app | `analysisJobId(=jobId)` | 진행률, 완료, 실패 이벤트 회신 |
 | `ad-check.result-events` | app outbox | 후속 소비자 | `jobId` | 상세 저장/요약 생성/결과 준비 후속 이벤트 |
 
-### Consumer Group
+#### Consumer Group
 
 | Consumer | Group ID | 의미 |
 | --- | --- | --- |
@@ -193,17 +205,17 @@ Kafka 토픽을 OCR 시작, Layout 완료, n8n 호출, Mongo 저장처럼 세부
 
 같은 consumer group 안에서는 하나의 메시지를 한 인스턴스만 처리한다. 따라서 aijudge 인스턴스를 늘리면 검수 Job 처리량을 늘릴 수 있다.
 
-### Kafka key를 Job 기준으로 잡은 이유
+#### Kafka key를 Job 기준으로 잡은 이유
 
-AI 검수는 같은 파일 Job에 대해 진행 이벤트와 완료 이벤트가 순서대로 도착해야 한다. 그래서 요청 발행 시 `jobId`, 완료/진행 이벤트에는 `analysisJobId` 또는 `jobId`를 key로 사용한다.
+AI 검수는 같은 파일 Job에 대해 진행 이벤트와 완료 이벤트가 순서대로 도착해야 한다. 현재 app에서 요청 이벤트를 발행할 때 Kafka record key는 `jobId`이고, payload의 `analysisJobId`도 같은 `jobId`로 세팅한다. 이후 aijudge가 진행/완료/실패 이벤트를 발행할 때는 `analysisJobId`를 key로 사용한다. 즉 key를 두 개 사용하는 것이 아니라, 요청과 결과 이벤트의 기준 ID를 같은 Job ID로 맞추는 구조이다.
 
-- 같은 Job의 이벤트가 같은 파티션 기준으로 처리되어 순서 보존 가능성이 높아진다.
+- 같은 Job 기준 key를 사용하므로 관련 이벤트가 같은 파티션 기준으로 처리되어 순서 보존 가능성이 높아진다.
 - 여러 aijudge 인스턴스가 있어도 하나의 요청 메시지는 하나의 consumer 인스턴스만 처리한다.
 - app은 `context.adCheckJobId`로 RDB Job을 찾아 정확한 상태만 갱신할 수 있다.
 
-### 주요 이벤트
+#### 주요 이벤트
 
-#### 요청 이벤트: `AI_JUDGE_FILE_CHECK_REQUEST`
+##### 요청 이벤트: `AI_JUDGE_FILE_CHECK_REQUEST`
 
 ```json
 {
@@ -226,7 +238,7 @@ AI 검수는 같은 파일 Job에 대해 진행 이벤트와 완료 이벤트가
 }
 ```
 
-#### 진행 이벤트: `AI_JUDGE_PROGRESS`
+##### 진행 이벤트: `AI_JUDGE_PROGRESS`
 
 ```json
 {
@@ -242,7 +254,7 @@ AI 검수는 같은 파일 Job에 대해 진행 이벤트와 완료 이벤트가
 }
 ```
 
-#### 완료 이벤트: `AI_JUDGE_COMPLETED`
+##### 완료 이벤트: `AI_JUDGE_COMPLETED`
 
 ```json
 {
@@ -268,7 +280,7 @@ AI 검수는 같은 파일 Job에 대해 진행 이벤트와 완료 이벤트가
 }
 ```
 
-### 장애 처리 및 멱등성 전략
+#### 장애 처리 및 멱등성 전략
 
 | 전략 | 설명 |
 | --- | --- |
@@ -282,7 +294,7 @@ AI Judge 현재 구현은 `AI_JUDGE_FAILED`와 outbox retry 중심으로 실패�
 
 ---
 
-## 6. 주요 구현 구조
+## 5. 주요 구현 구조
 
 ### Frontend
 
@@ -335,7 +347,7 @@ AI Judge 현재 구현은 `AI_JUDGE_FAILED`와 outbox retry 중심으로 실패�
 
 ---
 
-## 7. Job 상태와 단계
+## 6. Job 상태와 단계
 
 | 상태 | 의미 |
 | --- | --- |
@@ -358,7 +370,7 @@ AI Judge 현재 구현은 `AI_JUDGE_FAILED`와 outbox retry 중심으로 실패�
 
 ---
 
-## 8. MongoDB 도입 이유
+## 7. MongoDB 도입 이유
 
 AI 판사 기능에서 MongoDB를 도입한 이유는 데이터 추출 과정에서 나오는 결과가 정형 테이블로 고정하기 어려운 비정형 데이터이기 때문이다.
 
@@ -432,7 +444,7 @@ RDB는 "검수 작업의 현재 상태"를 담당하고, MongoDB는 "파일에�
 
 ---
 
-## 9. 구현 중 겪은 문제와 해결
+## 8. 구현 중 겪은 문제와 해결
 
 | 문제 | 고민한 지점 | 해결 방법 |
 | --- | --- | --- |
@@ -448,21 +460,21 @@ RDB는 "검수 작업의 현재 상태"를 담당하고, MongoDB는 "파일에�
 
 ---
 
-## 10. layout-parser/OCR 확장성
+## 9. layout-parser/OCR 확장성
 
 | 확장 영역 | 확장 방향 |
 | --- | --- |
 | layout 모델 | 광고 소재에 특화된 자체 학습 모델로 교체 가능 |
 | 영역 유형 | 텍스트 외 표, 이미지, 차트, 가격표, CTA 영역 분석으로 확장 가능 |
 | OCR 엔진 | PaddleOCR 외 Tesseract, EasyOCR, Cloud Vision 등으로 다중화 가능 |
-| OCR Queue | 현재 in-process queue에서 Redis, RabbitMQ, Kafka 같은 외부 Queue로 확장 가능 |
+| OCR Queue | 현재 in-process bounded queue와 단일 worker 중심 구조에서 Redis, RabbitMQ, Kafka 같은 외부 Queue 또는 다중 OCR worker/replica 구조로 확장 가능 |
 | 언어팩 | 한국어/영어 외 일본어, 중국어 등 다국어 광고 소재 분석으로 확장 가능 |
 | API 버전 | `/v1` 유지 후 응답 구조가 바뀌면 `/v2`로 확장 가능 |
 | GPU 분리 | layout 분석 또는 OCR만 GPU 서버로 분리 가능 |
 
 ---
 
-## 11. 자료실 확장성
+## 10. 자료실 확장성
 
 AI 판사 기능의 결과는 캠페인 자료실로 연결된다. 현재는 AI 검수 결과를 중심으로 보여주지만, 구조상 다른 자료 유형으로 확장할 수 있다.
 
@@ -477,7 +489,7 @@ AI 판사 기능의 결과는 캠페인 자료실로 연결된다. 현재는 AI 
 
 ---
 
-## 12. 정리
+## 11. 정리
 
 AI 판사 기능의 핵심은 역할 분리다. app 서버는 사용자 요청, Job 상태, 알림, 승인 요청을 담당하고, ai-judge는 분석 수행을 담당한다. layout-parser/OCR 서버는 문서에서 텍스트를 추출하는 전문 분석 서버로 분리했다. 저장소도 RDB, MongoDB, S3로 역할을 나누어 상태 관리, 비정형 상세 결과, 파일 산출물을 각각 책임지게 했다.
 
