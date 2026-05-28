@@ -37,7 +37,7 @@
 <ul>
 <li><p>📊 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/table_definition.html" title="null">RDB(MariaDB) ERD</a></p></li>
 <li><p>📊 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/erd.html" title="null">RDB(MariaDB) 테이블 명세서</a></p></li>
-<li><p>🍃 <a href="[#](https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/mongodb_definition.html)" title="null">NoSQL(MongoDB) 테이블 명세서</a></p></li>
+<li><p>🍃 <a href="https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/mongodb_definition.html" title="null">NoSQL(MongoDB) 테이블 명세서</a></p></li>
 </ul>
 <!--EndFragment-->
 </body>
