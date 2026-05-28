@@ -3,8 +3,6 @@
 <h1 data-pm-slice="0 0 []">🚀 Callog 개발 위키</h1><p>환영합니다! 이 문서는 <strong>Callog(캘로그)</strong> 프로젝트의 백엔드 시스템 아키텍처 및 도메인 데이터 모델을 파악하기 위한 최상위 진입점(Index)입니다.</p><p>Callog는 기업 간(B2B) 캠페인 기획, 파트너 매칭, 팀 협업(보드), 그리고 AI 기반의 광고 검수까지 지원하는 통합 마케팅 협업 플랫폼입니다.</p>
 
 <h2>🏗️ 1. 시스템 아키텍처 및 데이터베이스 전략</h2>
-<img alt="시스템아키텍쳐(캘로그)(9)" src="https://github.com/user-attachments/assets/be6696ed-6d5a-43a8-b1c5-5e2394bbd5c6" />
-
 
 <p>Callog는 모놀리식(Monolithic) 앱 서버를 중심으로, 특정 특화 기능(AI 검수, 평가)을 별도의 모듈/서비스로 분리하는 점진적 MSA 아키텍처를 지향합니다.
 데이터베이스는 데이터의 성격에 따라 RDB(MySQL)와 NoSQL(MongoDB)을 혼합하여 사용하는 <strong>Polyglot Persistence</strong> 전략을 취하고 있습니다.</p>
