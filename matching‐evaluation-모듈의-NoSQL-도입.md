@@ -10,7 +10,6 @@
 
 ## 2. 기존 평가 로직 구조 (AS-IS)
 우리 서비스의 핵심 비즈니스인 '마케팅 제휴 캠페인'의 파트너 평가 로직 파이프라인은 다음과 같은 구조로 설계되어 있었습니다.
-<img width="1308" height="649" alt="image(3)" src="https://github.com/user-attachments/assets/8757967e-13e0-47df-9ecf-f357c8af94f0" />
 
 ### 2.1 아키텍처 플로우
 1. 프론트엔드로부터 **평가 요청** 접수
@@ -23,3 +22,39 @@
 > * 중도 실패 시 완벽한 상태 관리를 위한 **ROLLBACK 처리 필요성** 대두
 > * 서비스 확장을 고려하여 **MSA 분리 (Kafka 적용)** 및 데이터 동기화를 위한 **CQRS 도입 계획** 수립 단계였음
 
+<img width="1308" height="649" alt="image(3)" src="https://github.com/user-attachments/assets/8757967e-13e0-47df-9ecf-f357c8af94f0" />
+
+---
+
+## 3. AS-IS 성능 측정: RDB (MariaDB) 환경
+평가 결과 수집 및 반영 단계에서 데이터 구조가 복잡해짐에 따라 기존 MariaDB 구조에서 부하 테스트를 먼저 진행했습니다. 
+
+### 3.1 부하 테스트 조건
+* **테스트 툴:** nGrinder
+* **에이전트 수 (Agents):** 2
+* **가상 사용자 (Vusers):** 에이전트당 99명 (총 198 Vusers)
+* **테스트 실행 시간 (Duration):** 1분
+
+### 3.2 테스트 결과 (MariaDB 사양)
+| 항목 | 측정 결과 |
+| :--- | :--- |
+| **Total Vusers** | 198 명 |
+| **평균 TPS** | 215.4 |
+| **Peak TPS** | 251.5 |
+| **평균 응답 속도 (Mean Test Time)** | 907.47 ms |
+| **총 실행 테스트 (Executed Tests)** | 12,085 건 |
+| **성공 테스트 (Successful Tests)** | 12,085 건 |
+| **에러 수 (Errors)** | 0 건 |
+
+
+<img width="1310" height="471" alt="image(4)" src="https://github.com/user-attachments/assets/e7405009-2613-42f3-a40c-d8580a6a94ba" />
+<img width="984" height="826" alt="image(5)" src="https://github.com/user-attachments/assets/06f4bfac-01f5-4fe9-b136-6ff7ee5ad4a0" />
+
+### 3.3 결과 분석
+* **안정성 측면:** 에러율 0%로 대량의 Burst 요청에도 100% 성공률을 보이며 매우 안정적으로 동작함.
+* **성능 측면:** 1분간 총 12,085건의 트랜잭션을 소화했으나, 평균 응답 속도가 0.9초(907.47ms) 내외로 지연을 보임. 다중 조인(Join) 구조와 평가 항목 데이터(고객, 수입, 비용, 운영, 브랜드 등)가 세분화되면서 RDB 구조에서의 조회 성능 한계가 포착됨.
+
+---
+
+## 4. TO-BE 전환 1차 시도: MongoDB 도입 및 실패 (COLLSCAN)
+다양한 평가 데이터를 세션 ID(UUID) 기반으로 단순 단일 문서(Document) 구조로 묶어 빠르게 **단순 READ** 하기 위해 **MongoDB(TO-BE)** 구조로 전환을 시도했습니다.
