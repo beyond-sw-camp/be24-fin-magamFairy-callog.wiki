@@ -48,6 +48,8 @@ Callog의 주요 도메인은 다음과 같습니다.
 - [RDB(MariaDB) ERD](https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/table_definition.html)
 - [RDB(MariaDB) 테이블 명세서](https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/erd.html)
 - [NoSQL(MongoDB) 컬렉션 명세서](https://beyond-sw-camp.github.io/be24-fin-magamFairy-callog/mongodb_definition.html)
+- [Redis 캐시 설계서](https://raw.githack.com/beyond-sw-camp/be24-fin-magamFairy-callog/main/docs/redis_spec.png)
+- [Redis 캐시 명세서](https://raw.githack.com/beyond-sw-camp/be24-fin-magamFairy-callog/main/docs/redis_definition.html)
 
 ## 5. 주요 문서 바로가기
 
@@ -61,7 +63,7 @@ Callog의 주요 도메인은 다음과 같습니다.
 
 ### 개발 및 운영 문서
 
-- [[API 명세]]
+- [[API 명세]](https://raw.githack.com/beyond-sw-camp/be24-fin-magamFairy-callog/main/docs/API%20%EB%AA%85%EC%84%B8%EC%84%9C.html)
 - [[테스트 가이드]]
 - [[배포 가이드]]
 - [[CI-CD]]
