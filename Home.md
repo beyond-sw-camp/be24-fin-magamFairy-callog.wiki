@@ -24,14 +24,14 @@ Callog의 주요 도메인은 다음과 같습니다.
 
 | 도메인 | 설명 | 상세 문서 |
 | --- | --- | --- |
-| Core | 사용자, 인증, 조직 정보를 관리하는 기반 도메인 | [[Core 도메인]] |
-| Campaign | 캠페인 기본 정보, 참여자, 초대, 활동 이력을 관리 | [[Campaign 도메인]] |
-| Team Board | 캠페인 실행을 위한 업무와 일정을 관리 | [[Team Board 도메인]] |
-| Campaign Frame | 캠페인 기획에 활용하는 템플릿을 관리 | [[Campaign Frame 도메인]] |
-| Matching & Evaluation | 캠페인과 파트너 혜택의 적합성을 평가 | [[Matching Evaluation 도메인]] |
-| AI Judge | 광고 소재의 법적/브랜드 리스크를 검수 | [[AI Judge 도메인]] |
-| Notification | 알림 이력 저장과 실시간 알림 전달을 담당 | [[Notification 도메인]] |
-| Reference | 마케팅 산출물 제작에 활용할 레퍼런스를 관리 | [[Reference 도메인]] |
+| Core | 사용자, 인증, 조직 정보를 관리하는 기반 도메인 | [[1. Core 도메인]] |
+| Campaign | 캠페인 기본 정보, 참여자, 초대, 활동 이력을 관리 | [[2. Campaign 도메인]] |
+| Team Board | 캠페인 실행을 위한 업무와 일정을 관리 | [[3. Team Board 도메인]] |
+| Campaign Frame | 캠페인 기획에 활용하는 템플릿을 관리 | [[4. Campaign Frame 도메인]] |
+| Matching & Evaluation | 캠페인과 파트너 혜택의 적합성을 평가 | [[5. Matching Evaluation 도메인]] |
+| AI Judge | 광고 소재의 법적/브랜드 리스크를 검수 | [[6. AI Judge 도메인]] |
+| Notification | 알림 이력 저장과 실시간 알림 전달을 담당 | [[7. Notification 도메인]] |
+| Reference | 마케팅 산출물 제작에 활용할 레퍼런스를 관리 | [[8. Reference 도메인]] |
 
 ## 3. 백엔드 모듈
 
