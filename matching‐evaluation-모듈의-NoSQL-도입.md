@@ -75,13 +75,15 @@
 `EvaluationDocument` 도메인 클래스 내 조회 기준 필드(UUID / 세션 ID 등)에 정식으로 **MongoDB Index를 적용**하여 COLLSCAN 문제를 해결하고 재테스트를 감행했습니다.
 
 ### 5.1 2차 테스트 결과 (Index 적용 후)
-* **테스트 진행 시간:** 48초 (임계점 도달 후 수동 중단)
-* **Executed Tests:** 34,441 건
-* **Successful Tests:** 13,043 건 (성공률 약 38%)
-* **Errors:** 21,398 건 (실패율 약 62%)
-* **평균 TPS:** 295.8
-* **Peak TPS:** 885.5
-* **평균 응답 속도 (Mean Test Time):** 295.72 ms 
+| 항목 | 측정 결과 |
+| :--- | :--- |
+| **테스트 진행 시간** | 48초 (임계점 도달 후 수동 중단) |
+| **Executed Tests** | 34,441 건 |
+| **Successful Tests** | 13,043 건 (성공률 약 38%) |
+| **Errors** | 21,398 건 (실패율 약 62%) |
+| **평균 TPS** | 295.8 |
+| **Peak TPS** | 885.5 |
+| **평균 응답 속도 (Mean Test Time)** | 295.72 ms |
 
 <img width="1230" height="401" alt="image(7)" src="https://github.com/user-attachments/assets/bfb53ead-823a-4e06-982b-03367fd83916" />
 
