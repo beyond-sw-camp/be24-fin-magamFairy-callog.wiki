@@ -58,13 +58,10 @@ Callog의 주요 도메인은 다음과 같습니다.
 - [[시스템 아키텍처]]
 - [[Kafka 이벤트 설계]]
 - [[Redis 활용 전략]]
-- [[S3 파일 저장 전략]]
-- [[SSE 알림 설계]]
 
 ### 개발 및 운영 문서
 
 - [[API 명세]](https://raw.githack.com/beyond-sw-camp/be24-fin-magamFairy-callog/main/docs/API%20%EB%AA%85%EC%84%B8%EC%84%9C.html)
-- [[테스트 가이드]]
 - [[배포 가이드]]
 - [[CI-CD]]
 - [[장애 대응 및 모니터링]]
